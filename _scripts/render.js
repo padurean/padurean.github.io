@@ -5,7 +5,7 @@ log.setLevel(log.levels.WARN/*DEBUG*/)
 import { marked } from 'marked'
 const renderer = {
   // override checkbox rendering
-  checkbox(checked) {
+  checkbox({ checked }) {
     return `<input type="checkbox" ${checked ? 'checked' : ''}>`;
   }
 };
@@ -359,7 +359,7 @@ function preparePageNavigation(homePath, currPage, nbPages, paginationBtnElems, 
   }
 }
 
-function generatePages() {
+async function generatePages() {
   if (state.mdFileNameToMeta.size === 0)
     return
 
@@ -415,7 +415,7 @@ function generatePages() {
         currPagePath = `${currPageDir}/${currPagePath}`
       }
       log.info(`Writing page ${currPage} to ${currPagePath} ...`.info)
-      fs.writeFileSync(currPagePath, minify(documentDom.serialize(), config.minifyHtmlOpts))
+      fs.writeFileSync(currPagePath, await minify(documentDom.serialize(), config.minifyHtmlOpts))
       elements.postsSectionElem.textContent = ''
       postIndexInPage = 0
     } else {
@@ -445,7 +445,7 @@ function generatePostsNavInfoJson() {
   }
 }
 
-function generateTagsPageAndJson() {
+async function generateTagsPageAndJson() {
   log.info(`Generating tags json files in ${config.tagsJsonsDirPath} ...`.info)
   del([config.tagsJsonsDirPath])
   fs.mkdirSync(config.tagsJsonsDirPath)
@@ -496,7 +496,7 @@ function generateTagsPageAndJson() {
   fs.mkdirSync(config.tagsPageDirPath)
   const tagsPageFileName = `${config.tagsPageDirPath}/index.html`
   log.info(`Writing ${tagsPageFileName} ...`.info)
-  fs.writeFileSync(tagsPageFileName, minify(state.dom.documentDomTagsPage.serialize(), config.minifyHtmlOpts))
+  fs.writeFileSync(tagsPageFileName, await minify(state.dom.documentDomTagsPage.serialize(), config.minifyHtmlOpts))
 }
 
 function generateRssFeed() {
@@ -932,7 +932,7 @@ function prepareDom() {
   }
 }
 
-function renderPost(mdFileName) {
+async function renderPost(mdFileName) {
   log.info(`${mdFileName} - Reading file ...`.info)
   const mdFilePath = `${config.toRenderDirPath}/${mdFileName}`
   const mdContentAndMeta = fs.readFileSync(mdFilePath, config.enc)
@@ -958,7 +958,7 @@ function renderPost(mdFileName) {
         state.dom.elementsPostPage :
         state.dom.elementsPostPageWithGallery
     )
-    const htmlContent = minify(
+    const htmlContent = await minify(
       !meta.gallery ?
         state.dom.documentDomPostPage.serialize() :
         state.dom.documentDomPostPageWithGallery.serialize(),
@@ -1014,10 +1014,10 @@ function scanAndLogUnlinkedPosts() {
       JSON.stringify(unlinkedHtmlFiles, null, 2))
 }
 
-function finish(startedAt) {
-  generatePages()
+async function finish(startedAt) {
+  await generatePages()
   generatePostsNavInfoJson()
-  generateTagsPageAndJson()
+  await generateTagsPageAndJson()
   generateRssFeed()
   scanAndLogUnlinkedPosts()
   const took = computeTotalDuration(startedAt)
@@ -1039,38 +1039,38 @@ function finish(startedAt) {
   )
 }
 
-const render = () => {
+const render = async () => {
   try {
     const startedAt = process.hrtime()
     state.mdFilesNames = scanDir(config.toRenderDirPath, 'md file(s) to render')
     if (state.mdFilesNames.length === 0)
       return
     prepareDom()
-    state.mdFilesNames.forEach(mdFileName => {
+    for (const mdFileName of state.mdFilesNames) {
       try {
-        renderPost(mdFileName)
-        if (state.done()) {
-          state.mdFilesNamesRendered = scanDir(
-            config.renderedDirPath, 'previously rendered md file(s)', state.mdFileNameToMeta)
-          if (state.mdFilesNamesRendered.length > 0) {
-            state.mdFilesNamesRendered.forEach(mdFileNameRendered => {
-              try {
-                updateStateMetaFromRenderedFile(mdFileNameRendered)
-                if (state.done())
-                  finish(startedAt)
-              } catch (e) {
-                log.error(`${mdFileNameRendered} - FAILED to read!`.error, e)
-              }
-            })
-          } else
-            finish(startedAt)
-        }
+        await renderPost(mdFileName)
       } catch (e) {
         log.error(`${mdFileName} FAILED!`.error, e)
+        process.exitCode = 1
       }
-    })
+    }
+    if (!state.done())
+      return
+    state.mdFilesNamesRendered = scanDir(
+      config.renderedDirPath, 'previously rendered md file(s)', state.mdFileNameToMeta)
+    for (const mdFileNameRendered of state.mdFilesNamesRendered) {
+      try {
+        updateStateMetaFromRenderedFile(mdFileNameRendered)
+      } catch (e) {
+        log.error(`${mdFileNameRendered} - FAILED to read!`.error, e)
+        process.exitCode = 1
+      }
+    }
+    if (state.done())
+      await finish(startedAt)
   } catch (e) {
     log.error(`FAILED!`.error, e)
+    process.exitCode = 1
   }
 }
 
@@ -1087,4 +1087,4 @@ function createBenchmarkMds(sourceMdFilePath, nbCopies) {
 }
 
 // createBenchmarkMds('_src/_posts/_to-render/seed-post.md', 4999)
-render()
+await render()

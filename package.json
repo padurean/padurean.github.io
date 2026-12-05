@@ -25,13 +25,13 @@
   "devDependencies": {
     "clean-css": "^5.3.3",
     "colors": "^1.4.0",
-    "del": "^8.0.1",
-    "html-minifier": "^4.0.0",
-    "jsdom": "^27.3.0",
+    "del": "^9.0.1",
+    "html-minifier": "^5.5.2",
+    "jsdom": "^31.0.1",
     "loglevel": "^1.9.2",
-    "marked": "^17.0.1",
+    "marked": "^18.4.0",
     "pfeed": "^1.1.11",
-    "sass": "^1.96.0",
+    "sass": "^1.108.2",
     "uglify-es": "^3.3.10",
     "yaml-front-matter": "^4.1.1"
   }
