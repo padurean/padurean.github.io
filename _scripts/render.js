@@ -128,11 +128,12 @@ function renderMarkdownAndUpdateDom(logPrefix, meta, document, elements) {
   elements.socialMeta.ogDescriptionElem.setAttribute('content', meta.description)
   elements.socialMeta.twitterDescriptionElem.setAttribute('content', meta.description)
 
-  const thumbnailUrl = meta.thumbnailUrl ||
-    `${config.baseUrl}${config.imagesDirPath}/${config.logoImgFileName}`
-  elements.socialMeta.ogImageElem.setAttribute('content', thumbnailUrl)
-  elements.socialMeta.ogImageSecureUrlElem.setAttribute('content', thumbnailUrl)
-  elements.socialMeta.twitterImageElem.setAttribute('content', thumbnailUrl)
+  const socialImageUrl = meta.socialImage ?
+    new URL(meta.socialImage, config.baseUrl).href :
+    meta.thumbnailUrl || `${config.baseUrl}${config.imagesDirPath}/${config.logoImgFileName}`
+  elements.socialMeta.ogImageElem.setAttribute('content', socialImageUrl)
+  elements.socialMeta.ogImageSecureUrlElem.setAttribute('content', socialImageUrl)
+  elements.socialMeta.twitterImageElem.setAttribute('content', socialImageUrl)
 
   const oldArticleTagElems = elements.headElem.querySelectorAll('meta[property="article:tag"]')
   oldArticleTagElems.forEach(el => el.remove())
@@ -184,9 +185,12 @@ function renderMarkdownAndUpdateDom(logPrefix, meta, document, elements) {
     `https://www.facebook.com/sharer.php?u=${canonicalUrl}`
   const linkedinShareUrl =
     `https://www.linkedin.com/shareArticle?mini=true&url=${canonicalUrl}`
+  const redditShareUrl =
+    `https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(meta.title)}`
   elements.shareBtns.twitter.setAttribute('href', twitterShareUrl)
   elements.shareBtns.facebook.setAttribute('href', facebookShareUrl)
   elements.shareBtns.linkedin.setAttribute('href', linkedinShareUrl)
+  elements.shareBtns.reddit.setAttribute('href', redditShareUrl)
 
   const tagsLinksArr = meta.tags.map(tag =>
     `<a href="../../${config.tagsPageDirPath}/?tags=${tag}"><span class="grey-text">&num;</span>${tag}</a>`)
@@ -829,7 +833,8 @@ function selectElementsForPostPage(document) {
     shareBtns: {
       twitter: document.querySelector('#btn-share-twitter'),
       facebook: document.querySelector('#btn-share-facebook'),
-      linkedin: document.querySelector('#btn-share-linkedin')
+      linkedin: document.querySelector('#btn-share-linkedin'),
+      reddit: document.querySelector('#btn-share-reddit')
     },
     tagsElem: document.querySelector('#tags-container'),
     tagsInputElem: document.querySelector('#tags-input'),

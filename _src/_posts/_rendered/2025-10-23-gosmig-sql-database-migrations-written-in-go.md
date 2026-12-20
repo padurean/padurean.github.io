@@ -5,6 +5,7 @@
   "description": "Write SQL database migrations in Go with strong typing, zero non-stdlib dependencies, and build your own migration CLI with minimal boilerplate. database/sql and sqlx supported out of the box.",
   "tags": ["Go", "CLI", "database", "SQL", "migrations"],
   "thumbnail": "",
+  "socialImage": "https://raw.githubusercontent.com/padurean/gosmig/e52c9cc1e4a04ee418aef7936966c06e621ee265/graphics/gosmig-logo.png",
   "cover": "https://raw.githubusercontent.com/padurean/gosmig/e52c9cc1e4a04ee418aef7936966c06e621ee265/graphics/gosmig-banner.png"
 }
 ---

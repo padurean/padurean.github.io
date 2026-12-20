@@ -5,6 +5,7 @@
   "description": "Make use of Go's structural typing and support for first-class functions to mock dependencies in unit tests with custom behaviour injectable when needed only for what is needed, without writing an entire mock implementation",
   "tags": [ "Go" ],
   "thumbnail": "images/gopher-purecore.svg",
+  "socialImage": "images/gopher-side_color-head-only.png",
   "cover": "images/posts/2020-07-28-interface-implementations-with-injectable-definitions-in-go/cover.svg"
 }
 ---
