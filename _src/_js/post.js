@@ -131,7 +131,7 @@ function renderRelatedAndNewestPosts(relatedPosts, newestPosts) {
   var containerRelated = $('#related-posts');
   var containerNewest = $('#newest-posts');
   if (relatedPosts.length > 0) {
-    renderRelatedOrNewestPosts(relatedPosts, containerRelated, postSummaryBluePrint);
+    renderRelatedOrNewestPosts(relatedPosts, containerRelated.find('details'), postSummaryBluePrint);
     containerRelated.slideDown();
   } else {
     containerRelated.remove();
@@ -140,7 +140,7 @@ function renderRelatedAndNewestPosts(relatedPosts, newestPosts) {
     }
   }
   if (newestPosts.length > 0) {
-    renderRelatedOrNewestPosts(newestPosts, containerNewest, postSummaryBluePrint);
+    renderRelatedOrNewestPosts(newestPosts, containerNewest.find('details'), postSummaryBluePrint);
     containerNewest.slideDown();
   } else
     containerNewest.remove();

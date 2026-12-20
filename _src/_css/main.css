@@ -820,13 +820,27 @@ a.hide, a.btn.hide {
   margin-top: 0;
 }
 
-.related-posts > header,
-.newest-posts > header {
+.related-and-newer-posts summary {
   padding: 0.75em;
   font-size: 1.3em;
   line-height: 1.3em;
   background-color: #f3f3fc;
   color: #666666;
+  cursor: pointer;
+  list-style: none;
+}
+
+.related-and-newer-posts summary::-webkit-details-marker {
+  display: none;
+}
+
+.related-and-newer-posts summary .grey-text {
+  display: inline-block;
+  transform: rotate(-90deg);
+}
+
+.related-and-newer-posts details[open] summary .grey-text {
+  transform: none;
 }
 
 .related-and-newer-posts .post-summary {
